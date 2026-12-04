@@ -10,6 +10,7 @@ import { AuthenticatedUser } from '../common/decorators/current-user.decorator';
 import { Rol } from '../common/enums/rol.enum';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import { CreateProductoDto } from './dto/create-producto.dto';
+import { UpdateStockDto } from './dto/update-stock.dto';
 import { UpdateProductoDto } from './dto/update-producto.dto';
 import { Producto } from './entities/producto.entity';
 
@@ -75,6 +76,18 @@ export class ProductosService {
 
     const updated = this.productoRepository.merge(producto, productoData);
     return this.productoRepository.save(updated);
+  }
+
+  async updateStock(
+    id: number,
+    updateStockDto: UpdateStockDto,
+    currentUser: AuthenticatedUser,
+  ): Promise<Producto> {
+    const producto = await this.findOne(id);
+    this.verifyOwnershipOrAdmin(producto, currentUser);
+
+    producto.stock = updateStockDto.stock;
+    return this.productoRepository.save(producto);
   }
 
   async remove(

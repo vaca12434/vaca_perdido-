@@ -19,6 +19,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/decorators/current-user.decorator';
 import { CreateProductoDto } from './dto/create-producto.dto';
+import { UpdateStockDto } from './dto/update-stock.dto';
 import { UpdateProductoDto } from './dto/update-producto.dto';
 import { ProductosService } from './productos.service';
 
@@ -53,6 +54,28 @@ export class ProductosController {
   @ApiResponse({ status: 404, description: 'Producto no encontrado' })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.productosService.findOne(id);
+  }
+
+  @Patch(':id/stock')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Actualizar el stock de un producto (Propietario o ADMIN)',
+  })
+  @ApiResponse({ status: 200, description: 'Stock actualizado correctamente' })
+  @ApiResponse({ status: 400, description: 'Valor de stock inválido' })
+  @ApiResponse({ status: 401, description: 'Token ausente o inválido' })
+  @ApiResponse({
+    status: 403,
+    description: 'Usuario sin permisos sobre el producto',
+  })
+  @ApiResponse({ status: 404, description: 'Producto no encontrado' })
+  updateStock(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateStockDto: UpdateStockDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.productosService.updateStock(id, updateStockDto, user);
   }
 
   @Patch(':id')
